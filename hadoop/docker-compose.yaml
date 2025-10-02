@@ -1,0 +1,62 @@
+networks:
+  hadoop-galaxy-e2e:
+    external: true
+
+services:
+  namenode:
+    build:
+      context: .
+    container_name: namenode
+    hostname: namenode
+    user: root
+    env_file:
+      - .env
+    volumes:
+      - ./data/nameNode:/data/hadoop/nameNode
+    ports:
+      - 9870:9870     # HDFS NameNode Web UI
+      - 8088:8088     # YARN ResourceManager Web UI
+      - 19888:19888   # MapReduce JobHistory Web UI
+    command: /bin/bash /scripts/init-namenode.sh
+    networks:
+      - hadoop-galaxy-e2e
+
+  secondarynamenode:
+    build:
+      context: .
+    container_name: secondarynamenode
+    hostname: secondarynamenode
+    user: root
+    env_file:
+      - .env
+    volumes:
+      - ./data/dataNode1:/data/hadoop/dataNode
+      - ./data/secondaryNameNode:/data/hadoop/secondaryNameNode
+    depends_on:
+      - namenode
+    ports:
+      - 9864:9864   # HDFS DataNode Web UI
+      - 8042:8042   # YARN NodeManager Web UI
+      - 9868:9868   # HDFS SecondaryNameNode Web UI
+    command: /bin/bash /scripts/init-secondarynamenode.sh
+    networks:
+      - hadoop-galaxy-e2e
+
+  datanode:
+    build:
+      context: .
+    container_name: datanode
+    hostname: datanode
+    user: root
+    env_file:
+      - .env
+    volumes:
+      - ./data/dataNode2:/data/hadoop/dataNode
+    ports:
+      - 9865:9864   # HDFS DataNode Web UI
+      - 8043:8042   # YARN NodeManager Web UI
+    depends_on:
+      - namenode
+    command: /bin/bash /scripts/init-datanode.sh
+    networks:
+      - hadoop-galaxy-e2e

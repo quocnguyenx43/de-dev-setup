@@ -1,0 +1,23 @@
+networks:
+  external-network:
+    external: true
+
+services:
+  airflow:
+    image: apache/airflow:3.0.2-python3.12
+    restart: always
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__FERNET_KEY: rOtOC8jE4f0F8tXQfXlhU1b1o8l4S9L7R_JD6h9FvuE=
+      AIRFLOW__CORE__SQL_ALCHEMY_CONN: sqlite:////opt/airflow/airflow.db
+      AIRFLOW__WEBSERVER__ENABLE_PROXY_FIX: "true"
+      # AIRFLOW__CORE__LOAD_EXAMPLES: "true"
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./logs:/opt/airflow/logs
+      - ./plugins:/opt/airflow/plugins
+    ports:
+      - "8080:8080"
+    command: standalone
+    networks:
+      - external-network
