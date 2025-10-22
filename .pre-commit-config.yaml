@@ -3,6 +3,9 @@ repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
+      # Large file check
+      - id: check-added-large-files
+
       # Formatting / Style
       - id: trailing-whitespace
       - id: end-of-file-fixer
@@ -11,6 +14,10 @@ repos:
 
       # Syntax / Structure validation
       - id: check-yaml
+        args:
+          - --unsafe
+      - id: check-toml
+      - id: check-json
 
       # Security checks
       - id: detect-aws-credentials
@@ -56,3 +63,9 @@ repos:
     hooks:
       - id: sqlfluff-fix
         args: ["--dialect", "postgres"]
+
+  # Comments
+  - repo: https://github.com/commitizen-tools/commitizen
+    rev: v4.1.1
+    hooks:
+      - id: commitizen
